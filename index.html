@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a43">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fermentação">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="ti" rel="apple-touch-icon">
+<title>Controle de Fermentação</title>
+<style>
+:root{--navy:#0f2a43;--blue:#1d5a8a;--green:#12805a;--bg:#f2f5f8;--ink:#15232f;--muted:#617384;--line:#e0e7ee;--red:#b42318}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation}
+header{background:linear-gradient(135deg,#0f2a43,#1d5a8a 70%,#12805a);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 24px}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;background:#ffffff22;display:grid;place-items:center;font-size:24px}
+h1{font-size:18px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:#cfe0ee;font-size:12px;text-transform:capitalize}
+.pill{font-size:11px;padding:5px 10px;border-radius:20px;background:#ffffff24;color:#fff;font-weight:650;white-space:nowrap}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10px system-ui;color:var(--muted);min-height:50px;padding:0 2px;justify-content:center;border-radius:12px}
+#nav button.on{color:var(--navy);background:#eaf1f7}#nav button.on svg{stroke:var(--green)}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:980px;margin:-12px auto 0;padding:0 14px calc(100px + env(safe-area-inset-bottom))}
+@media(min-width:820px){#nav{position:sticky;top:0;bottom:auto;max-width:980px;margin:14px auto 0;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 16px #0f2a4312}main{margin-top:16px;padding-bottom:40px}}
+section{margin-top:16px}.hidden{display:none!important}
+h2{font-size:21px;margin:0;color:var(--navy)}h3{font-size:15px;margin:0 0 12px;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px #0f2a4310;margin-bottom:14px}
+.metric span{font-size:12px;color:var(--muted);font-weight:600}.metric strong{display:block;font-size:24px;color:var(--navy);margin-top:4px;font-variant-numeric:tabular-nums}.metric small{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:var(--navy);color:#fff;font:700 15px system-ui;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.green{background:linear-gradient(135deg,#12805a,#0e6a4a)}.btn.light{background:#eaf1f7;color:var(--navy)}.btn.danger{background:#fdeceb;color:var(--red)}.btn.sm{padding:9px 14px;min-height:40px;font-size:14px}.btn:active{transform:scale(.98)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+label{display:block;font-size:13px;font-weight:650;color:#34495b;margin:0 0 6px}
+input,textarea{width:100%;border:1px solid #c9d5df;border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);min-height:48px}
+input:focus,textarea:focus{outline:3px solid #b9d7ee;border-color:#4c8bb8}textarea{min-height:84px;resize:vertical}
+.fg{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:560px){.fg{grid-template-columns:1fr 1fr}.fg3{grid-template-columns:repeat(3,1fr)}}
+.step{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;background:#fafcfd}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sh b{color:var(--navy);flex:1}.n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.chip{font-weight:800;color:var(--green);font-size:14px;font-variant-numeric:tabular-nums}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rg div{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}.rg span{display:block;color:var(--muted);font-size:12px}.rg strong{display:block;font-size:18px;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums}
+.rg .tt{grid-column:1/-1;background:#e9f6ef;border:2px solid #9fd5b6}.rg .tt strong{font-size:30px;color:#0f6a47}
+@media(max-width:560px){.rg{grid-template-columns:1fr 1fr}.rg div:nth-child(3){grid-column:1/-1}.grid{grid-template-columns:1fr 1fr;gap:10px}.metric strong{font-size:21px}}
+.notice{padding:11px 13px;border-radius:12px;background:#fff7e0;border:1px solid #efd68a;color:#745308;margin:12px 0;font-size:13px}.notice.err{background:#fdeceb;border-color:#f3b9b5;color:#97241c}.notice.ok{background:#e9f6ef;border-color:#b4ddc4;color:#0f6a47}
+.notice .btn{margin-top:8px}
+.rec{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:#fff;box-shadow:0 4px 14px #0f2a430c}
+.rh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rh b{font-size:17px;color:var(--navy);display:block}.rh small{color:var(--muted);font-size:12px}
+.tot{text-align:right}.tot span{display:block;font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.4px}.tot strong{font-size:22px;color:#0f6a47;font-variant-numeric:tabular-nums}
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.rs div{background:#f5f8fb;border-radius:12px;padding:9px 10px;font-weight:700;color:var(--navy);font-size:14px;font-variant-numeric:tabular-nums}.rs span{display:block;font-size:11px;font-weight:600;color:var(--muted)}.rs small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.nt{margin:10px 0 0;padding:9px 11px;background:#fffaf0;border-left:3px solid #e6b84a;border-radius:8px;font-size:13px;color:#5b4a1f;white-space:pre-wrap;overflow-wrap:anywhere}
+.ra{display:flex;gap:8px;margin-top:12px}.ra .btn{flex:1}
+.empty{text-align:center;padding:34px 12px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:86px 1fr 88px;gap:8px;align-items:center;font-size:13px;margin:9px 0}.bar i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#1d5a8a,#12805a)}.bar b{text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#15232f;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#b42318}
+dialog{border:0;border-radius:18px;padding:20px;max-width:360px;width:90vw;box-shadow:0 20px 60px #0008}dialog::backdrop{background:#0f2a4399}dialog p{margin:0 0 6px;font-size:15px}dialog form{display:flex;gap:10px;margin-top:16px}dialog .btn{flex:1}
+.res{margin-top:14px;padding:14px;border-radius:14px;background:#e9f6ef;border:2px solid #9fd5b6;color:#0f6a47;font-weight:800;font-size:22px;overflow-wrap:anywhere}.res small{display:block;margin-top:4px;font-size:13px;font-weight:600}
+.cg{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.cg:first-child{margin-top:0;padding-top:0;border:0}.cg b{display:block;color:var(--navy);margin-bottom:10px}
+.cm{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:700px){.cm{grid-template-columns:repeat(3,1fr)}}
+.mc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%;min-height:140px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px #0f2a4310;cursor:pointer;font:inherit;color:var(--ink)}
+.mc:active{transform:scale(.98)}.mc .ic{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#eaf1f7,#e9f6ef);display:grid;place-items:center;font-size:24px}
+.mc b{font-size:16px;color:var(--navy)}.mc span{color:var(--muted);font-size:13px}.mc em{margin-top:auto;font-style:normal;font-weight:700;color:var(--green);font-size:13px}
+.pix{background:linear-gradient(135deg,#e9f6ef,#eaf1f7);border:1px solid #b4ddc4;border-radius:16px;padding:16px;margin:14px 0}.pix span{display:block;font-size:12px;font-weight:700;color:#0f6a47;text-transform:uppercase;letter-spacing:.4px}.pix code{display:block;margin:8px 0 2px;padding:12px;background:#fff;border:1px dashed #8fc6a8;border-radius:12px;font:600 15px ui-monospace,Menlo,Consolas,monospace;color:var(--navy);overflow-wrap:anywhere;user-select:all}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+.rid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.rid div{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}.rid span{display:block;color:var(--muted);font-size:12px}.rid strong{display:block;font-size:18px;line-height:1.3;color:var(--navy);margin-top:3px;font-variant-numeric:tabular-nums}.rid small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.rid .dn{grid-column:1/-1;background:#eaf1f7;border-color:#cfe0ee}.rid .dn strong{font-size:30px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">⚗️</div><div><h1>Controle de Fermentação</h1><p id="today"></p></div></div><span class="pill">● Salvo no aparelho</span></div></header>
+<nav id="nav" aria-label="Navegação">
+<button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</button>
+<button data-t="form"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nova</button>
+<button data-t="history"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Histórico</button>
+<button data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análise</button>
+<button data-t="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Calcular</button>
+<button data-t="support"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.8-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg>Apoio</button>
+</nav>
+<main>
+<section id="home">
+<div class="top"><div><h2>Painel</h2><div class="muted">Resumo dos ciclos registrados</div></div><button class="btn green" id="newBtn">＋ Nova fermentação</button></div>
+<div class="grid">
+<div class="card metric"><span>Processos registrados</span><strong id="mCount">0</strong><small>neste aparelho</small></div>
+<div class="card metric"><span>Média de fermentação</span><strong id="mAvg">—</strong><small>ciclo completo</small></div>
+<div class="card metric"><span>Última dorna</span><strong id="mLast">—</strong><small id="mLastDate">Nenhum registro</small></div>
+<div class="card metric"><span>Menor tempo</span><strong id="mMin">—</strong><small>ciclo completo</small></div>
+</div>
+<h3>Última fermentação</h3><div id="lastBox"></div>
+<div class="notice" id="bk"><span id="bkTxt"></span><br><button class="btn light sm" id="bkNow">Fazer backup agora</button></div>
+</section>
+<section id="form" class="hidden">
+<div class="top"><div><h2 id="formTitle">Nova fermentação</h2><div class="muted">Informe data e hora de cada etapa, na ordem real do processo.</div></div></div>
+<div class="card">
+<div class="field"><label for="dorna">Número da dorna *</label><input id="dorna" list="dl" maxlength="20" placeholder="Ex.: 06" autocomplete="off" autocapitalize="characters"><datalist id="dl"></datalist></div>
+<div class="step"><div class="sh"><span class="n">1</span><b>Alimentação</b><span class="chip" id="feedDur">—</span></div><div class="fg"><div><label for="fs">Início *</label><input id="fs" type="datetime-local"></div><div><label for="fe">Final *</label><input id="fe" type="datetime-local"></div></div></div>
+<div class="step"><div class="sh"><span class="n">2</span><b>Espera</b><span class="chip" id="waitDur">—</span></div><div class="muted">Calculada sozinha: do final da alimentação ao início da centrifugação.</div></div>
+<div class="step"><div class="sh"><span class="n">3</span><b>Centrifugação</b><span class="chip" id="spinDur">—</span></div><div class="fg"><div><label for="ss">Início *</label><input id="ss" type="datetime-local"></div><div><label for="se">Fim (dorna zerada) *</label><input id="se" type="datetime-local"></div></div></div>
+<div class="step"><label for="notes">Observações (opcional)</label><textarea id="notes" maxlength="500" placeholder="Anotações do processo..."></textarea></div>
+<div id="calcNotice" class="notice err hidden"></div>
+<h3 style="margin-top:18px">Resultado</h3>
+<div class="rid"><div class="dn"><span>Dorna</span><strong id="rDorna">—</strong></div><div><span>Início</span><strong id="rIni">—</strong><small>início da alimentação</small></div><div><span>Término</span><strong id="rFim">—</strong><small>fim da centrifugação</small></div></div>
+<div class="rg"><div><span>Alimentação</span><strong id="rFeed">—</strong></div><div><span>Espera</span><strong id="rWait">—</strong></div><div><span>Centrifugação</span><strong id="rSpin">—</strong></div><div class="tt"><span>Tempo de fermentação</span><strong id="rTotal">—</strong></div></div>
+<div class="actions"><button class="btn" id="imgDl" style="flex:1">Baixar imagem</button><button class="btn light hidden" id="imgSh" style="flex:1">Compartilhar</button></div>
+<div class="actions"><button class="btn green" id="saveBtn" style="flex:2">Salvar fermentação</button><button class="btn light" id="clearBtn" style="flex:1">Limpar</button><button class="btn light" id="cancelBtn" style="flex:1">Cancelar</button></div>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="top"><div><h2>Histórico</h2><div class="muted">Consulte, edite ou exclua registros</div></div><button class="btn green" id="historyNew">＋ Nova</button></div>
+<div class="card"><div class="fg"><div><label for="search">Pesquisar dorna</label><input id="search" placeholder="Ex.: 06" autocomplete="off"></div><div><label for="filterDate">Data de início</label><input id="filterDate" type="date"></div></div>
+<div class="actions"><button class="btn light sm" id="clearFilter">Limpar filtros</button><button class="btn light sm" id="exportBtn">Backup (JSON)</button><button class="btn light sm" id="csvBtn">Planilha (CSV)</button><label class="btn light sm" style="margin:0;cursor:pointer">Importar backup<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>
+<div id="list"></div>
+</section>
+<section id="stats" class="hidden">
+<div class="top"><div><h2>Estatísticas</h2><div class="muted">Calculadas apenas com os registros salvos</div></div></div>
+<div class="card"><div class="fg fg3"><div><label for="sFrom">Data inicial</label><input type="date" id="sFrom"></div><div><label for="sTo">Data final</label><input type="date" id="sTo"></div><div><label for="sDorna">Dorna</label><input id="sDorna" placeholder="Todas" autocomplete="off"></div></div><div class="actions"><button class="btn light sm" id="sClear">Limpar filtros</button></div></div>
+<div id="statsBox"></div>
+</section>
+<section id="calc" class="hidden">
+<div class="top"><div><h2>Calculadoras</h2><div class="muted">Ferramentas rápidas de apoio ao laboratório e à operação</div></div></div>
+<div id="calcMenu" class="cm">
+<button class="mc" data-open="rend"><div class="ic">🧪</div><b>Rendimento fermentativo</b><span>ART → etanol, etanol teórico e rendimento em %</span><em>Abrir →</em></button>
+<button class="mc" data-open="dil"><div class="ic">💧</div><b>Diluição e preparo</b><span>C₁ × V₁ = C₂ × V₂ e solvente a adicionar</span><em>Abrir →</em></button>
+<button class="mc" data-open="cvt"><div class="ic">🔄</div><b>Conversões</b><span>Volume, temperatura, °Brix e °GL / °INPM</span><em>Abrir →</em></button>
+</div>
+<div class="card hidden" id="cal_rend"><button class="btn light sm" data-open="" style="margin-bottom:14px">← Calculadoras</button><h3>Rendimento fermentativo</h3><div class="fg" id="rendF"></div><div class="rg" id="rendOut" style="margin-top:14px"></div><div id="rendMsg" class="notice err hidden"></div>
+<p class="muted" style="margin:12px 0 0;font-size:12px">Etanol = volume de vinho × °GL. ART consumido = ART do mosto − ART residual do vinho. Etanol teórico = ART consumido × 0,6475 L/kg (Gay-Lussac: 0,511 kg de etanol por kg de ART; densidade do etanol 0,7893 kg/L). Rendimento = etanol ÷ teórico. Confirme se o método segue o padrão do seu laboratório.</p></div>
+<div class="card hidden" id="cal_dil"><button class="btn light sm" data-open="" style="margin-bottom:14px">← Calculadoras</button><h3>Diluição e preparo · C₁ × V₁ = C₂ × V₂</h3><div class="muted" style="margin-bottom:12px">Preencha três campos e deixe em branco o que quer descobrir. Use a mesma unidade em C₁ e C₂, e em V₁ e V₂.</div><div class="fg" id="dilF"></div><div id="dilOut" class="notice" style="margin-top:14px"></div></div>
+<div class="card hidden" id="cal_cvt"><button class="btn light sm" data-open="" style="margin-bottom:14px">← Calculadoras</button><h3>Conversões</h3><div class="muted" style="margin-bottom:14px">Digite em qualquer campo e os outros são atualizados.</div><div id="cvtBox"></div></div>
+</section>
+<section id="support" class="hidden">
+<div class="top"><div><h2>Apoio</h2><div class="muted">Contribuição voluntária para a manutenção do aplicativo</div></div></div>
+<div class="card"><h3>Apoie o Controle de Fermentação</h3>
+<p style="margin:0 0 10px">O Controle de Fermentação é gratuito e foi desenvolvido para simplificar o registro e o acompanhamento das fermentações. Se a ferramenta contribui com a sua rotina de trabalho, você pode apoiar sua manutenção e melhoria contínua com uma contribuição voluntária via Pix.</p><p style="margin:0 0 10px">Para contribuir, copie a chave abaixo e cole no aplicativo do seu banco, na opção Pix. Confira os dados do recebedor antes de confirmar.</p>
+<div class="pix"><span>Chave Pix (aleatória)</span><code id="pixKey">29a8efa9-1018-40cc-9932-516f79767b59</code></div>
+<div class="actions"><button class="btn green" id="pixCopy" style="flex:1">Copiar chave Pix</button></div>
+<p class="muted" style="margin:14px 0 0">A contribuição é voluntária e não é necessária para utilizar o aplicativo. Todos os recursos permanecem disponíveis gratuitamente. Obrigado pelo apoio.</p></div>
+</section>
+<footer>Controle de Fermentação · registro operacional</footer>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="imgDlg" style="max-width:440px;padding:16px"><p style="font-weight:700;margin:0 0 4px">Imagem do resultado</p><p class="muted" style="font-size:13px;margin:0 0 10px">Toque e segure na imagem e escolha “Adicionar às Fotos” ou “Salvar imagem”. Se a opção não aparecer, use os botões abaixo.</p><img id="imgPrev" alt="Imagem do resultado" style="display:block;width:100%;max-height:50vh;object-fit:contain;border:1px solid var(--line);border-radius:10px"><p id="imgMsg" class="muted" style="font-size:13px;margin:10px 0 0;min-height:18px"></p><div class="actions" style="margin-top:8px"><button class="btn hidden" id="imgPrevSh">Compartilhar</button><button class="btn light" id="imgPrevCp">Copiar imagem</button><button class="btn light" id="imgPrevTx">Copiar texto</button><button class="btn" id="imgPrevClose">Fechar</button></div></dialog>
+<dialog id="dlg"><p id="dmsg"></p><form method="dialog"><button class="btn light" value="n">Cancelar</button><button class="btn" value="y" id="dyes">Confirmar</button></form></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY='controleFermentacao_v1',BK='controleFermentacao_backup',F=['fs','fe','ss','se'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RX=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/,pad=n=>String(n).padStart(2,'0');
+const isoOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const nowL=()=>isoOf(new Date()),ms=s=>RX.test(s||'')?Math.round(new Date(s).getTime()/60000):null,iso=m=>isoOf(new Date(m*60000));
+const fmt=n=>n==null||!Number.isFinite(n)||n<0?'—':`${pad(Math.floor(n/60))}h ${pad(n%60)}min`;
+const fdate=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:'—',ft=s=>s.slice(11,16);
+const dOff=(s,b)=>Math.round((ms(s.slice(0,10)+'T00:00')-ms(b.slice(0,10)+'T00:00'))/1440);
+const ftd=(s,b)=>ft(s)+(dOff(s,b)>0?` (+${dOff(s,b)}d)`:'');
+const norm=d=>{d=String(d).trim();return /^\d+$/.test(d)?d.padStart(2,'0'):d.toUpperCase()};
+const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};
+const srt=a=>[...a].sort((x,y)=>y.fs.localeCompare(x.fs));
+function calc(fs,fe,ss,se){const a=ms(fs),b=ms(fe),c=ms(ss),d=ms(se),df=(x,y)=>x==null||y==null?null:y-x;return{feed:df(a,b),wait:df(b,c),spin:df(c,d),total:[a,b,c,d].every(v=>v!=null)?d-a:null}}
+const C=r=>calc(r.fs,r.fe,r.ss,r.se);
+function mig(r){
+ if(!r||typeof r!=='object')return null;
+ if(!RX.test(r.fs||'')){ // formato antigo (v1): data + horários, reconstruído pelas durações salvas
+  if(!/^\d{4}-\d\d-\d\d$/.test(r.date||'')||!/^\d\d:\d\d$/.test(r.feedStart||'')||![r.feed,r.wait,r.spin].every(Number.isFinite))return null;
+  const a=ms(r.date+'T'+r.feedStart);r.fs=iso(a);r.fe=iso(a+r.feed);r.ss=iso(a+r.feed+r.wait);r.se=iso(a+r.feed+r.wait+r.spin)}
+ const id=String(r.id||''),dorna=String(r.dorna||'').trim();
+ if(!id||!dorna||!F.every(k=>RX.test(r[k]||'')))return null;
+ return{id,dorna:norm(dorna),fs:r.fs,fe:r.fe,ss:r.ss,se:r.se,notes:String(r.notes||'').slice(0,500),updatedAt:String(r.updatedAt||'')}}
+let records=[],editing=null;
+try{const j=JSON.parse(localStorage.getItem(KEY)||'[]');records=(Array.isArray(j)?j:[]).map(mig).filter(Boolean)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){toast('Não foi possível salvar. Exporte um backup e libere espaço no navegador.','err');return false}}
+function toast(m,t){const e=$('toast');e.textContent=m;e.className='show '+(t||'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3400)}
+const ask=(m,ok='Confirmar')=>new Promise(res=>{const d=$('dlg');$('dmsg').textContent=m;$('dyes').textContent=ok;d.returnValue='n';d.onclose=()=>res(d.returnValue==='y');d.showModal()});
+const stamp=()=>$('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function recalc(strict){
+ const c=calc(...F.map(k=>$(k).value)),dn=norm($('dorna').value),dt=k=>RX.test($(k).value)?`${fdate($(k).value)}<br>${ft($(k).value)}`:'—';
+ $('rDorna').textContent=dn||'—';$('rIni').innerHTML=dt('fs');$('rFim').innerHTML=dt('se');
+ ['feedDur','rFeed'].forEach(i=>$(i).textContent=fmt(c.feed));['waitDur','rWait'].forEach(i=>$(i).textContent=fmt(c.wait));['spinDur','rSpin'].forEach(i=>$(i).textContent=fmt(c.spin));$('rTotal').textContent=fmt(c.total);
+ let m='';
+ if(c.feed!=null&&(c.feed<0||strict&&c.feed===0))m='O final da alimentação deve ser depois do início.';
+ else if(c.wait!=null&&c.wait<0)m='A centrifugação não pode começar antes do final da alimentação.';
+ else if(c.spin!=null&&(c.spin<0||strict&&c.spin===0))m='O fim da centrifugação deve ser depois do início.';
+ else if(c.feed>1440)m='Alimentação acima de 24 h. Confira datas e horas.';
+ else if(c.wait>2880)m='Espera acima de 48 h. Confira datas e horas.';
+ else if(c.spin>1440)m='Centrifugação acima de 24 h. Confira datas e horas.';
+ else if(c.total>4320)m='Tempo total acima de 72 h. Confira datas e horas.';
+ $('calcNotice').textContent=m;$('calcNotice').classList.toggle('hidden',!m);return m}
+$('dorna').addEventListener('input',()=>recalc());
+F.forEach((k,i)=>{$(k).addEventListener('input',()=>recalc());$(k).addEventListener('change',()=>{const n=$(F[i+1]);if(n&&!n.value&&$(k).value)n.value=$(k).value;recalc()})});
+function setForm(r,edit){
+ $('dorna').value=r.dorna||'';F.forEach(k=>$(k).value=r[k]||'');$('notes').value=r.notes||'';
+ if(!edit&&!r.fs)$('fs').value=nowL();
+ $('formTitle').textContent=edit?'Editar fermentação':'Nova fermentação';$('saveBtn').textContent=edit?'Salvar alterações':'Salvar fermentação';
+ $('dl').innerHTML=[...new Set(records.map(x=>x.dorna))].sort().map(d=>`<option value="${esc(d)}">`).join('');recalc()}
+function tab(n){
+ document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==n));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));
+ if(n==='home')renderHome();if(n==='history')renderHistory();if(n==='stats')renderStats();if(n==='calc')openCalc();window.scrollTo(0,0)}
+function newForm(){editing=null;setForm({},false);tab('form')}
+function editRec(id){const r=records.find(x=>x.id===id);if(!r)return;editing=id;setForm(r,true);tab('form')}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>b.dataset.t==='form'?newForm():(editing=null,tab(b.dataset.t)));
+$('newBtn').onclick=$('historyNew').onclick=newForm;$('cancelBtn').onclick=()=>{editing=null;tab('home')};
+$('clearBtn').onclick=()=>setForm({},false);
+$('saveBtn').onclick=()=>{
+ const dorna=norm($('dorna').value);if(!dorna)return toast('Informe o número da dorna.','err');
+ const v=F.map(k=>$(k).value);if(v.some(x=>!x))return toast('Preencha as quatro datas e horas.','err');
+ const m=recalc(true);if(m)return toast(m,'err');
+ const r={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),dorna,fs:v[0],fe:v[1],ss:v[2],se:v[3],notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};
+ if(records.some(x=>x.id!==r.id&&x.dorna===dorna&&x.fs===r.fs))return toast('Já existe um registro desta dorna com o mesmo início.','err');
+ const prev=records.slice(),i=records.findIndex(x=>x.id===editing);i>=0?records[i]=r:records.push(r);
+ if(!save()){records=prev;return}
+ editing=null;toast('Fermentação salva.');tab('history')};
+const card=(r,act)=>{const c=C(r);return `<article class="rec"><div class="rh"><div><b>Dorna ${esc(r.dorna)}</b><small>${fdate(r.fs)} · ${ft(r.fs)} → ${esc(ftd(r.se,r.fs))}</small></div><div class="tot"><span>Total</span><strong>${fmt(c.total)}</strong></div></div><div class="rs"><div><span>Alimentação</span>${fmt(c.feed)}<small>${ft(r.fs)}–${esc(ftd(r.fe,r.fs))}</small></div><div><span>Espera</span>${fmt(c.wait)}<small>${esc(ftd(r.fe,r.fs))}–${esc(ftd(r.ss,r.fs))}</small></div><div><span>Centrifugação</span>${fmt(c.spin)}<small>${esc(ftd(r.ss,r.fs))}–${esc(ftd(r.se,r.fs))}</small></div></div>${r.notes?`<p class="nt">${esc(r.notes)}</p>`:''}${act?`<div class="ra"><button class="btn light sm" data-e="${esc(r.id)}">Editar</button><button class="btn danger sm" data-d="${esc(r.id)}">Excluir</button></div>`:''}</article>`};
+const dm=(r,q)=>!q||(/^\d+$/.test(q)?r.dorna===norm(q):r.dorna.toLowerCase().includes(q.toLowerCase()));
+function renderHistory(){
+ const q=$('search').value.trim(),d=$('filterDate').value,a=srt(records.filter(r=>dm(r,q)&&(!d||r.fs.slice(0,10)===d)));
+ $('list').innerHTML=a.length?a.map(r=>card(r,true)).join(''):'<div class="card empty">Nenhum registro encontrado.</div>'}
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e)return editRec(b.dataset.e);
+ if(b.dataset.d&&await ask('Excluir esta fermentação? Esta ação não pode ser desfeita.','Excluir')){const prev=records;records=records.filter(x=>x.id!==b.dataset.d);if(!save())records=prev;else toast('Registro excluído.');renderHistory()}};
+['search','filterDate'].forEach(i=>$(i).addEventListener('input',renderHistory));$('clearFilter').onclick=()=>{$('search').value=$('filterDate').value='';renderHistory()};
+function renderHome(){
+ stamp();const t=records.map(r=>C(r).total),s=srt(records),l=s[0];
+ $('mCount').textContent=records.length;$('mAvg').textContent=fmt(avg(t));$('mMin').textContent=t.length?fmt(Math.min(...t)):'—';
+ $('mLast').textContent=l?'Dorna '+l.dorna:'—';$('mLastDate').textContent=l?fdate(l.fs):'Nenhum registro';
+ $('lastBox').innerHTML=l?card(l,false):'<div class="card empty">Ainda não há fermentações registradas.</div>';
+ const b=+localStorage.getItem(BK)||0,old=!b||Date.now()-b>6048e5;
+ $('bkTxt').textContent=b?`Último backup: ${new Date(b).toLocaleDateString('pt-BR')}. Os dados ficam só neste aparelho; faça backups com frequência.`:'Nenhum backup feito ainda. Os dados ficam só neste aparelho; faça backups com frequência.';
+ $('bk').className='notice'+(records.length&&old?'':' ok')}
+function renderStats(){
+ const f=$('sFrom').value,t=$('sTo').value,q=$('sDorna').value.trim(),a=records.filter(r=>dm(r,q)&&(!f||r.fs.slice(0,10)>=f)&&(!t||r.fs.slice(0,10)<=t));
+ if(!a.length){$('statsBox').innerHTML='<div class="card empty">Ainda não há dados suficientes neste filtro.</div>';return}
+ const c=a.map(C),T=c.map(x=>x.total),m=[['Processos',String(a.length)],['Média total',fmt(avg(T))],['Mediana total',fmt(med(T))],['Menor tempo',fmt(Math.min(...T))],['Maior tempo',fmt(Math.max(...T))],['Média alimentação',fmt(avg(c.map(x=>x.feed)))],['Média espera',fmt(avg(c.map(x=>x.wait)))],['Média centrifugação',fmt(avg(c.map(x=>x.spin)))]];
+ const l=srt(a).slice(0,10),mx=Math.max(...l.map(r=>C(r).total));
+ $('statsBox').innerHTML=`<div class="grid">${m.map(x=>`<div class="card metric"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('')}</div><div class="card"><h3>Últimas ${l.length} fermentações</h3>${l.map(r=>{const v=C(r).total;return `<div class="bar"><span>${esc(r.dorna)} · ${fdate(r.fs).slice(0,5)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><b>${fmt(v)}</b></div>`}).join('')}</div>`}
+['sFrom','sTo','sDorna'].forEach(i=>$(i).addEventListener('input',renderStats));$('sClear').onclick=()=>{$('sFrom').value=$('sTo').value=$('sDorna').value='';renderStats()};
+async function out(name,type,text){
+ const f=new File([text],name,{type});
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
+async function backup(){
+ if(!records.length)return toast('Não há registros para exportar.','err');
+ if(await out(`backup-fermentacao-${nowL().slice(0,10)}.json`,'application/json',JSON.stringify({app:'Controle de Fermentação',version:2,exportedAt:new Date().toISOString(),records},null,2))){localStorage.setItem(BK,Date.now());toast('Backup gerado.');renderHome()}}
+$('exportBtn').onclick=$('bkNow').onclick=backup;
+$('csvBtn').onclick=async()=>{
+ if(!records.length)return toast('Não há registros para exportar.','err');
+ const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+ const h=['Dorna','Data','Início alimentação','Fim alimentação','Início centrifugação','Fim centrifugação','Alimentação (min)','Espera (min)','Centrifugação (min)','Total (min)','Total','Observações'];
+ const rows=srt(records).map(r=>{const c=C(r);return[r.dorna,fdate(r.fs),r.fs.replace('T',' '),r.fe.replace('T',' '),r.ss.replace('T',' '),r.se.replace('T',' '),c.feed,c.wait,c.spin,c.total,fmt(c.total),r.notes].map(q).join(';')});
+ if(await out(`fermentacao-${nowL().slice(0,10)}.csv`,'text/csv','\ufeff'+[h.map(q).join(';'),...rows].join('\r\n')))toast('Planilha gerada.')};
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),raw=Array.isArray(j)?j:j.records;if(!Array.isArray(raw))throw 0;
+  const ok=raw.map(mig).filter(Boolean),bad=raw.length-ok.length;
+  if(!ok.length)return toast('Nenhum registro válido encontrado no arquivo.','err');
+  if(!await ask(`Importar ${ok.length} registro(s)${bad?` (${bad} inválido(s) serão ignorados)`:''}? Registros com o mesmo código serão substituídos.`,'Importar'))return;
+  const prev=records,map=new Map(records.map(r=>[r.id,r]));ok.forEach(r=>map.set(r.id,r));records=[...map.values()];
+  if(save()){toast('Backup importado.');renderHistory();renderHome()}else records=prev}
+ catch(err){toast('Arquivo de backup inválido.','err')}};
+const dl=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+let IMGU='',TXT='';
+function resImg(){
+ const dn=norm($('dorna').value),v=F.map(k=>$(k).value),c=calc(...v);
+ if(!dn){toast('Informe o número da dorna.','err');return null}
+ if(v.some(s=>!s)){toast('Preencha as quatro datas e horas.','err');return null}
+ if([c.feed,c.wait,c.spin].some(n=>n<0)){toast(recalc()||'Confira as datas e horas.','err');return null}
+ const W=1080,H=1150,cv=document.createElement('canvas'),x=cv.getContext('2d'),FN='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+ cv.width=W;cv.height=H;
+ const NV='#0f2a43',MU='#5b6f82',LN='#d5dee7',GR='#12805a',DG='#0f6a47';
+ const t=(s,a,b,z,w,col,al)=>{x.font=`${w} ${z}px ${FN}`;x.fillStyle=col;x.textAlign=al||'left';x.fillText(s,a,b)};
+ const fit=(s,w,z,mw)=>{while(z>28){x.font=`${w} ${z}px ${FN}`;if(x.measureText(s).width<=mw)break;z-=4}return z};
+ const hr=(y,a=64,w=952)=>{x.fillStyle=LN;x.fillRect(a,y,w,2)};
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ x.fillStyle=NV;x.fillRect(0,0,W,150);x.fillStyle=GR;x.fillRect(0,150,W,6);
+ x.fillStyle='#f3f6f9';x.fillRect(0,156,W,254);hr(410,0,W);
+ t('Controle de Fermentação',64,76,40,700,'#fff');t('Resultado da fermentação',64,118,26,400,'#b9cfe0');
+ t('Dorna',64,226,26,600,MU);t(dn,64,350,fit(dn,800,140,300),800,NV);
+ x.fillStyle=LN;x.fillRect(392,206,2,166);
+ const tf=fmt(c.total);t('Tempo de fermentação',432,226,26,600,MU);t(tf,432,350,fit(tf,800,112,584),800,DG);
+ [[64,'Início','início da alimentação',v[0]],[580,'Término','fim da centrifugação',v[3]]].forEach(([a,l,h,s])=>{t(l,a,466,26,600,MU);t(fdate(s),a,528,44,600,'#34495b');t(ft(s),a,604,64,800,NV);t(h,a,642,22,400,MU)});
+ x.strokeStyle=LN;x.lineWidth=3;x.beginPath();x.moveTo(430,560);x.lineTo(530,560);x.stroke();x.beginPath();x.moveTo(520,550);x.lineTo(534,560);x.lineTo(520,570);x.stroke();
+ hr(690);
+ t('Etapas do ciclo',64,746,26,600,MU);
+ const E=[['Alimentação',v[0],v[1],c.feed,'#1d5a8a'],['Espera',v[1],v[2],c.wait,'#a9c1d6'],['Centrifugação',v[2],v[3],c.spin,GR]],S=E.reduce((q,e)=>q+e[3],0)||1,G=4,BW=952-G*Math.max(0,E.filter(e=>e[3]>0).length-1);
+ let bx=64;E.forEach(e=>{const w=e[3]/S*BW;if(w>0){x.fillStyle=e[4];x.fillRect(bx,770,w,44);bx+=w+G}});
+ t('Etapa',64,868,22,600,MU);t('Início',430,868,22,600,MU);t('Fim',660,868,22,600,MU);t('Duração',1016,868,22,600,MU,'right');hr(884);
+ const dh=s=>fdate(s).slice(0,5)+' '+ft(s);
+ E.forEach(([l,a,b,n,col],i)=>{const y=884+i*64;x.fillStyle=col;x.fillRect(64,y+22,22,22);t(l,98,y+42,28,600,NV);t(dh(a),430,y+42,28,400,NV);t(dh(b),660,y+42,28,400,NV);t(fmt(n),1016,y+42,30,800,NV,'right');if(i<2)hr(y+64)});
+ x.fillStyle=GR;x.fillRect(0,H-30,W,6);x.fillStyle=NV;x.fillRect(0,H-24,W,24);
+ const d=cv.toDataURL('image/png'),bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);
+ for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+ IMGU=d;TXT=`Controle de Fermentação\nDorna ${dn}\nInício: ${fdate(v[0])} às ${ft(v[0])}\nTérmino: ${fdate(v[3])} às ${ft(v[3])}\nTempo de fermentação: ${fmt(c.total)}\nAlimentação: ${fmt(c.feed)}\nEspera: ${fmt(c.wait)}\nCentrifugação: ${fmt(c.spin)}`;
+ return new File([u],`fermentacao-dorna-${dn.replace(/[^\w-]+/g,'_')}-${v[0].slice(0,10)}.png`,{type:'image/png'})}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let CUR=null;
+const canSh=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+const shareImg=async f=>{try{await navigator.share({files:[f]});return true}catch(e){return e.name==='AbortError'}};
+const prev=f=>{CUR=f;$('imgMsg').textContent=location.protocol==='file:'?'Você abriu o arquivo direto no iPhone, o que limita salvar e compartilhar. O ideal é abrir o aplicativo pelo Safari, a partir de um link.':'';$('imgPrev').src=IMGU;$('imgPrevSh').classList.toggle('hidden',!canSh(f));$('imgDlg').showModal()};
+$('imgDl').onclick=()=>{const f=resImg();if(!f)return;
+ if(IOS){if(canSh(f))shareImg(f).then(ok=>{if(!ok)prev(f)});else prev(f);return}
+ dl(f);toast('Imagem baixada.')};
+$('imgSh').onclick=()=>{const f=resImg();if(!f)return;shareImg(f).then(ok=>{if(!ok)toast('Não foi possível compartilhar. Use "Baixar imagem".','err')})};
+$('imgPrevSh').onclick=()=>{if(CUR)shareImg(CUR)};
+$('imgPrevClose').onclick=()=>$('imgDlg').close();
+$('imgPrevCp').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':CUR})]);$('imgMsg').textContent='Imagem copiada. Abra o WhatsApp e cole na conversa.'}catch(e){$('imgMsg').textContent='Não foi possível copiar a imagem neste modo. Use “Copiar texto”.'}};
+$('imgPrevTx').onclick=async()=>{const a=document.createElement('textarea');a.value=TXT;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';$('imgDlg').appendChild(a);a.focus();a.select();a.setSelectionRange(0,TXT.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();
+ if(!ok){try{await navigator.clipboard.writeText(TXT);ok=true}catch(e){}}
+ $('imgMsg').textContent=ok?'Texto copiado. Abra o WhatsApp e cole na conversa.':'Não foi possível copiar o texto.'};
+if(!IOS&&canSh(new File(['x'],'a.png',{type:'image/png'})))$('imgSh').classList.remove('hidden');
+const num=id=>{const t=$(id).value.trim().replace(',','.');if(!t)return null;const n=Number(t);return Number.isFinite(n)?n:null};
+const fn=(x,d=2)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d}),fo=x=>Number.isFinite(x)?String(+x.toPrecision(7)).replace('.',','):'';
+const fld=(id,l,p)=>`<div><label for="${id}">${l}</label><input id="${id}" inputmode="decimal" placeholder="${p||''}" autocomplete="off"></div>`;
+$('rendF').innerHTML=fld('rV','Volume de vinho (L)','Ex.: 500000')+fld('rG','Teor alcoólico do vinho (°GL)','Ex.: 8,5')+fld('rM','Volume de mosto (L)','Ex.: 480000')+fld('rA','ART do mosto (g/L)','Ex.: 160')+fld('rR','ART residual do vinho (g/L), opcional','0');
+$('dilF').innerHTML=fld('c1','C₁ · concentração inicial')+fld('v1','V₁ · volume da solução concentrada')+fld('c2','C₂ · concentração final')+fld('v2','V₂ · volume final');
+function rend(){
+ const[V,G,M,A]=['rV','rG','rM','rA'].map(num),R=num('rR')||0,ok=[V,G,M,A].every(x=>x!=null&&x>0);let eth,art,teo,r,msg='';
+ const T=(l,v,c)=>`<div${c?` class="${c}"`:''}><span>${l}</span><strong>${v}</strong></div>`;
+ if(ok){eth=V*G/100;art=(M*A-V*R)/1000;teo=art*.6475;r=teo>0?eth/teo*100:null;
+  if(G>100)msg='O teor alcoólico não pode passar de 100 °GL.';else if(art<=0)msg='O ART consumido ficou zero ou negativo. Confira o ART do mosto e o residual.';else if(r>100)msg='Rendimento acima de 100%. Confira volumes, ART e °GL.'}
+ const s=ok&&G<=100&&art>0;
+ $('rendOut').innerHTML=T('Etanol (L, 100%)',s?fn(eth):'—')+T('ART consumido (kg)',s?fn(art):'—')+T('Etanol teórico (L)',s?fn(teo):'—')+T('Rendimento fermentativo',s?fn(r)+' %':'—','tt');
+ $('rendMsg').textContent=msg;$('rendMsg').classList.toggle('hidden',!msg)}
+['rV','rG','rM','rA','rR'].forEach(i=>$(i).addEventListener('input',rend));
+function dil(){
+ const n=['c1','v1','c2','v2'].map(num),E=n.map(x=>x==null),k=E.filter(Boolean).length,o=$('dilOut');
+ if(k!==1){o.className='notice';o.textContent=k>1?'Preencha três campos e deixe em branco o valor que você quer descobrir.':'Deixe um campo em branco para calcular.';return}
+ if(n.some(x=>x!=null&&x<=0)){o.className='notice err';o.textContent='Use valores maiores que zero.';return}
+ const[c1,v1,c2,v2]=n,i=E.indexOf(true),r=[c2*v2/v1,c2*v2/c1,c1*v1/v2,c1*v1/c2][i],w=[...n];w[i]=r;
+ const sol=w[3]-w[1],extra=w[2]>w[0]?'<small>Atenção: C₂ maior que C₁ significa concentrar, não diluir.</small>':sol>0?`<small>Solvente a adicionar (V₂ − V₁): ${fn(sol,4)}</small>`:'';
+ o.className='res';o.innerHTML=`${['C₁','V₁','C₂','V₂'][i]} = ${fn(r,4)}${extra}`}
+['c1','v1','c2','v2'].forEach(i=>$(i).addEventListener('input',dil));
+const RH=[.9982,.98187,.96864,.95382,.93518,.91384,.89113,.86766,.84344,.81797,.78934];
+const glOfM=m=>{if(!(m>=0&&m<=100))return NaN;const i=Math.min(9,Math.floor(m/10)),p=RH[i]+(m/10-i)*(RH[i+1]-RH[i]);return m*p/.78934};
+const mOfGl=g=>{if(!(g>=0&&g<=100))return NaN;let a=0,b=100;for(let k=0;k<45;k++){const m=(a+b)/2;glOfM(m)<g?a=m:b=m}return(a+b)/2};
+const CV=[
+ ['Volume','',[['mL',v=>v/1e3,b=>b*1e3],['L',v=>v,b=>b],['m³',v=>v*1e3,b=>b/1e3],['hL',v=>v*100,b=>b/100],['galão (EUA)',v=>v*3.785411784,b=>b/3.785411784]]],
+ ['Temperatura','',[['°C',v=>v,b=>b],['°F',v=>(v-32)/1.8,b=>b*1.8+32],['K',v=>v-273.15,b=>b+273.15]]],
+ ['°Brix ⇄ densidade relativa','Aproximação a 20 °C: densidade = 261,3 ÷ (261,3 − °Brix).',[['°Brix',v=>v,b=>b],['Densidade relativa',d=>261.3-261.3/d,b=>261.3/(261.3-b)]]],
+ ['°GL ⇄ °INPM','Valores aproximados (tabela etanol-água a 20 °C). Para fins oficiais ou fiscais, use a tabela alcoométrica oficial.',[['°GL (% v/v)',v=>v,b=>b],['°INPM (% m/m)',m=>glOfM(m),b=>mOfGl(b)]]]];
+$('cvtBox').innerHTML=CV.map((g,gi)=>`<div class="cg"><b>${g[0]}</b><div class="fg fg3">${g[2].map((x,i)=>fld(`cv${gi}_${i}`,x[0])).join('')}</div>${g[1]?`<p class="muted" style="margin:8px 0 0;font-size:12px">${g[1]}</p>`:''}</div>`).join('');
+CV.forEach((g,gi)=>g[2].forEach((x,i)=>$(`cv${gi}_${i}`).addEventListener('input',()=>{const v=num(`cv${gi}_${i}`);g[2].forEach((y,j)=>{if(j!==i)$(`cv${gi}_${j}`).value=v==null?'':fo(y[2](x[1](v)))})})));
+function openCalc(id){['rend','dil','cvt'].forEach(k=>$('cal_'+k).classList.toggle('hidden',k!==id));$('calcMenu').classList.toggle('hidden',!!id);window.scrollTo(0,0)}
+$('calc').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openCalc(b.dataset.open)});
+rend();dil();
+$('pixCopy').onclick=async()=>{const k=$('pixKey').textContent;let ok=false;
+ try{await navigator.clipboard.writeText(k);ok=true}catch(e){try{const r=document.createRange();r.selectNodeContents($('pixKey'));const g=getSelection();g.removeAllRanges();g.addRange(r);ok=document.execCommand('copy');g.removeAllRanges()}catch(e2){}}
+ toast(ok?'Chave Pix copiada. Cole no app do seu banco.':'Toque e segure na chave para copiar.',ok?'':'err')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)stamp()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f2a43');g.addColorStop(1,'#12805a');x.fillStyle=g;x.fillRect(0,0,180,180);x.font='96px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('⚗️',90,98);$('ti').href=c.toDataURL('image/png')}catch(e){}
+setForm({},false);renderHome();
+})();
+</script>
+</body>
+</html>
